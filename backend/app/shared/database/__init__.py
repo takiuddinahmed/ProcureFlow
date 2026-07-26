@@ -1,0 +1,1 @@
+from app.shared.database.model import Base

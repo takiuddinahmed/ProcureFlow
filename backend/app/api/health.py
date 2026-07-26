@@ -1,4 +1,7 @@
 
+from app.shared.database.dependencies import RawConnectionDependency
+from app.shared.database.dependencies import SessionDependency
+from app.shared.database.dependencies import get_raw_connection
 from fastapi import APIRouter, Request
 
 
@@ -6,17 +9,14 @@ router = APIRouter()
 
 
 @router.get("/health")
-async def health(request: Request):
+async def health(request: Request, connection: RawConnectionDependency):
 
-
-    container = request.app.state.container
 
     postgres_ok = False
     redis_ok = False 
 
     try:
-        async with container.postgres.acquire() as conn:
-            await conn.execute("SELECT 1")
+        await connection.execute("SELECT 1")
 
         postgres_ok = True 
     except Exception as e:
@@ -24,7 +24,7 @@ async def health(request: Request):
         pass
 
     try:
-        await container.redis.client.ping()
+        await request.app.state.container.redis.client.ping()
         redis_ok = True 
     except Exception:
         pass

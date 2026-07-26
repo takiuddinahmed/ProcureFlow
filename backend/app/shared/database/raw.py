@@ -4,7 +4,7 @@ from collections.abc import AsyncGenerator
 
 import asyncpg
 
-class Database:
+class RawDatabase:
 
     def __init__(self, dsn: str) -> None:
         self.dsn = dsn
@@ -36,3 +36,11 @@ class Database:
         async with self.pool.acquire() as conn:
             yield conn
     
+    @asynccontextmanager
+    async def transaction(self,) -> AsyncGenerator[asyncpg.Connection]:
+        if self.pool is None:
+            raise RuntimeError("Database not connected")
+            
+        async with self.pool.acquire() as connection:
+            async with connection.transaction():
+                yield connection
